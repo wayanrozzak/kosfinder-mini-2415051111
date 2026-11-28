@@ -4,13 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kosfinder_mini/main.dart';
 
 void main() {
-  testWidgets('Menampilkan 6 data kos, pencarian, dan favorit', (
+  testWidgets('Skenario lengkap KosFinder Mini berjalan tanpa crash', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const KosFinderMini());
 
-    // 1. Judul AppBar dan 6 data kos dummy tampil dengan format Rupiah.
+    // 1. Aplikasi dibuka: 6 data kos terlihat dalam Card dengan format Rupiah.
     expect(find.text('KosFinder Mini'), findsOneWidget);
+    expect(find.byType(Card), findsNWidgets(6));
     expect(find.text('Kos Melati'), findsOneWidget);
     expect(find.text('Kos Kenanga'), findsOneWidget);
     expect(find.text('Kos Cempaka'), findsOneWidget);
@@ -19,24 +20,25 @@ void main() {
     expect(find.text('Kos Teratai'), findsOneWidget);
     expect(find.text('Singaraja • Rp750.000/bulan'), findsOneWidget);
 
-    // 2. Pencarian huruf kecil ("mel") hanya menampilkan Kos Melati.
+    // 2. Pencarian "mel": hanya Kos Melati muncul.
     await tester.enterText(find.byType(TextField), 'mel');
     await tester.pump();
+    expect(find.byType(Card), findsOneWidget);
     expect(find.text('Kos Melati'), findsOneWidget);
-    expect(find.text('Kos Kenanga'), findsNothing);
 
-    // 3. Pencarian huruf besar ("MEL") bersifat case-insensitive.
+    // 3. Pencarian "MEL": hasil sama dengan pencarian "mel" (case-insensitive).
     await tester.enterText(find.byType(TextField), 'MEL');
     await tester.pump();
+    expect(find.byType(Card), findsOneWidget);
     expect(find.text('Kos Melati'), findsOneWidget);
-    expect(find.text('Kos Kenanga'), findsNothing);
 
-    // 4. Pencarian yang tidak cocok ("xyz") menampilkan empty state.
+    // 4. Pencarian "xyz": muncul pesan "Kos tidak ditemukan".
     await tester.enterText(find.byType(TextField), 'xyz');
     await tester.pump();
+    expect(find.byType(Card), findsNothing);
     expect(find.text('Kos tidak ditemukan'), findsOneWidget);
 
-    // 5. Kosongkan pencarian lalu uji toggle ikon favorit pada kartu pertama.
+    // 5. Kosongkan pencarian, lalu tombol favorit diklik dua kali: aktif -> tidak aktif.
     await tester.enterText(find.byType(TextField), '');
     await tester.pump();
     expect(find.byIcon(Icons.favorite_border), findsNWidgets(6));
@@ -51,5 +53,8 @@ void main() {
     await tester.pump();
     expect(find.byIcon(Icons.favorite), findsNothing);
     expect(find.byIcon(Icons.favorite_border), findsNWidgets(6));
+
+    // 6. Pastikan seluruh interaksi selesai tanpa exception/crash.
+    expect(tester.takeException(), isNull);
   });
 }
